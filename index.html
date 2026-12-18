@@ -669,7 +669,7 @@ function tAddrLines(t){
   const lines=parts[0].split(/\s+(?=Gg\.)|\s+(?=(?:Nmr|No\.)\s*\w)/).filter(Boolean);
   const last=lines[lines.length-1];
   if(rest.length&&/^(Nmr|No\.)/.test(last))lines[lines.length-1]=last+", "+rest.shift();
-  return [...lines,...rest].join("\n");
+  return [...lines,...rest].join(", ");
 }
 function tidyAll(){const w=[];RT={};
  ["anak","ayah","ibu"].forEach(i=>{$(i).value=tc($(i).value)});
@@ -706,11 +706,12 @@ function grp(w,n){w=w.slice();while(w.length>n){let bi=0,m=1e9;for(let i=0;i<w.l
 function wrapR(ln,mw,fm,sz){const out=[];let cur=null;for(const w of wordsOf(ln)){const t=cur?joinW(cur,w):w;if(cur&&mLine(t.r,fm,sz)>mw){out.push(cur.r);cur=w}else cur=t}if(cur)out.push(cur.r);return out}
 const PNKAL="Sebagai ungkapan rasa syukur, kami mengundang\nBapak/Ibu untuk hadir pada acara\naqiqah anak kami :";
 const kalDef=()=>(S.brand==="pn"&&S.ac==="Aqiqah")?PNKAL:KAL[S.ac];
+function DWF(k){return (OFF[k]&&OFF[k].dw)||0}
 function drawB(key,lines,x,cy,al,sizes,pitch,fm,o){
  const off=OFF[key]||{x:0,y:0};x+=off.x;cy+=off.y;const scK=off.s||1;if(scK!==1){sizes=sizes.map(z=>z*scK);pitch*=scK}
  const hx=off.sx||1,vy=off.sy||1;
  const n=lines.length,ws=lines.map((l,i)=>mLine(l,fm,sizes[i]));
- BLK[key]={x,cy,al,W:Math.max(...ws,1)*hx,H:n*pitch*vy,sz:Math.min(...sizes),pitch,fm,o,n,lines,ww:o.ww,sx:hx,sy:vy};
+ BLK[key]={x,cy,al,W:Math.max(Math.max(...ws,1),o.ww||0)*hx,H:n*pitch*vy,sz:Math.min(...sizes),pitch,fm,o,n,lines,ww:o.ww,sx:hx,sy:vy};
  if(EDIT===key)return;
  ctx.save();ctx.textAlign="left";ctx.textBaseline="middle";ctx.lineJoin="round";
  if(hx!==1||vy!==1){ctx.translate(x,cy);ctx.scale(hx,vy);ctx.translate(-x,-cy)}
@@ -779,8 +780,8 @@ async function render(){
   const fTop=(c.q&&c.q.length)?Math.min(...c.q.map(p=>p[1])):null;
   if(ttl&&fTop!=null){const tBot=ttl.cy+ttl.H*.42,top=tBot+16,bot=fTop-16;if(bot-top>=60){cyK=(top+bot)/2;avail=bot-top}}
   const tx=RT.kal!==undefined?RT.kal:($("kal").value.trim()||kalDef());let tl=L(tx);if(!tl.length)tl=L(kalDef());
-  for(;;){ln=tl.flatMap(l=>wrapR(l,iw,"f",fs));if(ln.length*pt*(fs/fz)<=avail||fs<=34)break;fs-=2}
-  drawB("kal",ln,ix,cyK,"c",fill(ln.length,fs),pt*(fs/fz),"f",{fill:"#fff",shadow:true,ww:iw,src:tx})}
+  for(;;){ln=tl.flatMap(l=>wrapR(l,iw+DWF("kal"),"f",fs));if(ln.length*pt*(fs/fz)<=avail||fs<=34)break;fs-=2}
+  drawB("kal",ln,ix,cyK,"c",fill(ln.length,fs),pt*(fs/fz),"f",{fill:"#fff",shadow:true,ww:iw+DWF("kal"),src:tx})}
  // nama anak
  const H=c.ny[1]-c.ny[0],my=(c.ny[0]+c.ny[1])/2;
  const nSz=ls=>Math.min(165,100*c.nw/Math.max(...ls.map(l=>mLine(l,"t",100))),H/(.92*ls.length+.1));
@@ -826,9 +827,9 @@ async function render(){
  // alamat
  const ad=RT.tmp!==undefined?RT.tmp:($("tmp").value.trim()||"Alamat acara");
  let sl=L(ad.toUpperCase());if(!sl.length)sl=[[{t:"ALAMAT ACARA",b:false}]];
- let fa=f,al,Pa;for(;;){al=sl.flatMap(l=>wrapR(l,c.aw,"n",fa));Pa=fa*1.18;if(al.length*Pa<=175||fa<=20)break;fa-=1}
+ let fa=f,al,Pa;for(;;){al=sl.flatMap(l=>wrapR(l,c.aw+DWF("tmp"),"n",fa));Pa=fa*1.18;if(al.length*Pa<=175||fa<=20)break;fa-=1}
  if(RT.tmp===undefined&&al.length)al[0]=al[0].map(r=>({t:r.t,b:true}));
- drawB("tmp",al,c.ax,c.cy,"l",fill(al.length,fa),Pa,"n",{fill:"#222",ww:c.aw,src:ad});
+ drawB("tmp",al,c.ax,c.cy,"l",fill(al.length,fa),Pa,"n",{fill:"#222",ww:c.aw+DWF("tmp"),src:ad});
  if(EDIT&&!BLK[EDIT])EDIT=null;
  if(EDIT)applyEdStyle();
  updateSel();syncLy()
@@ -1512,7 +1513,7 @@ sxBtn.onclick=()=>{
     const k=SEL,b=BLK[k],r=box(k),o=OFF[k]||(OFF[k]={x:0,y:0});
     if(["e","w","n","s"].includes(h.dataset.h)){
       if(!isTxt(k))return;
-      edge={k,o,side:h.dataset.h,al:b.al,l:r.l,t:r.t,w:r.w,h:r.h,ox0:o.x||0,sx0:o.sx||1,sy0:o.sy||1};
+      edge={k,o,side:h.dataset.h,al:b.al,l:r.l,t:r.t,w:r.w,h:r.h,ox0:o.x||0,dw0:o.dw||0,sx0:o.sx||1,sy0:o.sy||1};
       try{h.setPointerCapture(e.pointerId)}catch(_){}
       return;
     }
@@ -1525,11 +1526,11 @@ sxBtn.onclick=()=>{
     if(edge){
       const E=edge,[u,v]=pos(e),clamp=x=>Math.min(3,Math.max(.3,x));
       if(E.side==="e"||E.side==="w"){
-        const bw=E.w/E.sx0;let nw;
-        if(E.al==="c"){nw=2*Math.abs(u-(E.l+E.w/2))}
-        else if(E.side==="e"){nw=u-E.l}
-        else{nw=(E.l+E.w)-u;E.o.x=E.ox0+(u-E.l)}
-        E.o.sx=clamp(nw/bw);
+        let dw;
+        if(E.al==="c"){dw=E.dw0+2*(Math.abs(u-(E.l+E.w/2))-E.w/2)}
+        else if(E.side==="e"){dw=E.dw0+(u-(E.l+E.w))}
+        else{dw=E.dw0+(E.l-u);E.o.x=E.ox0+(u-E.l)}
+        E.o.dw=Math.max(dw,-E.w+60);
       }else{
         const bh=E.h/E.sy0;
         E.o.sy=clamp(2*Math.abs(v-(E.t+E.h/2))/bh);
