@@ -784,18 +784,18 @@ async function render(){
   drawB("kal",ln,ix,cyK,"c",fill(ln.length,fs),pt*(fs/fz),"f",{fill:"#fff",shadow:true,ww:iw+DWF("kal"),src:tx})}
  // nama anak
  const H=c.ny[1]-c.ny[0],my=(c.ny[0]+c.ny[1])/2;
- const nSz=ls=>Math.min(165,100*c.nw/Math.max(...ls.map(l=>mLine(l,"t",100))),H/(.92*ls.length+.1));
+ const nSz=ls=>Math.min(165,100*(c.nw+DWF("anak"))/Math.max(...ls.map(l=>mLine(l,"t",100))),H/(.92*ls.length+.1));
  const nmM=RT.anak!==undefined?RT.anak:($("anak").value.trim()||"Nama Anak");
  let lines;
  if(RT.anak!==undefined||nmM.includes("\n"))lines=L(nmM.toUpperCase());
  else{const ws=wordsOf(L(nmM.toUpperCase())[0]||[]);let bst=-1;for(let n=1;n<=Math.min(3,ws.length);n++){const ls=grp(ws,n),v=nSz(ls);if(v>bst+.5){bst=v;lines=ls}}}
  if(!lines||!lines.length)lines=[[{t:"NAMA ANAK",b:false}]];
  const sz=nSz(lines)*DP.n;
- drawB("anak",lines,c.cx,my,"c",fill(lines.length,sz),sz*.92,"t",{fill:"#fff",stroke:true});
+ drawB("anak",lines,c.cx,my,"c",fill(lines.length,sz),sz*.92,"t",{fill:"#fff",stroke:true,ww:c.nw+DWF("anak")});
  // nama orang tua
  const ayR=$("ayah").value.trim().toUpperCase(),ibR=$("ibu").value.trim().toUpperCase();
  const Hp=(c.py[1]-c.py[0])*1.25,LHp=1.3,pcy=(c.py[0]+c.py[1])/2;
- const pSz=ls=>Math.min(c.pf,100*c.pw/Math.max(...ls.map(l=>mLine(l,"t",100))),Hp/(LHp*ls.length));
+ const pSz=ls=>Math.min(c.pf,100*(c.pw+DWF("ortu"))/Math.max(...ls.map(l=>mLine(l,"t",100))),Hp/(LHp*ls.length));
  const P1=t=>wordsOf([{t,b:false}]),asL=a=>a.map(x=>[{t:x,b:false}]);
  let pl;
  if(RT.ortu!==undefined)pl=L(RT.ortu.toUpperCase());
@@ -806,7 +806,7 @@ async function render(){
  else{const ws=P1(ayR||ibR||"AYAH & IBU");let bst=-1;for(let n=1;n<=Math.min(2,ws.length);n++){const ls=grp(ws,n),v=pSz(ls);if(v>bst+1.5){bst=v;pl=ls}}}
  if(!pl||!pl.length)pl=[[{t:"AYAH & IBU",b:false}]];
  const ps=pSz(pl);
- drawB("ortu",pl,c.px,pcy,"c",fill(pl.length,ps),ps*LHp,"t",{fill:"#fff",stroke:true});
+ drawB("ortu",pl,c.px,pcy,"c",fill(pl.length,ps),ps*LHp,"t",{fill:"#fff",stroke:true,ww:c.pw+DWF("ortu")});
  // label tetap
  const f=c.fs,P=f*1.18;
  ctx.save();ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#222";ctx.font=f+'px "Noto Sans"';ctx.fillText("Tanggal",c.dx,c.cy-P);ctx.fillText("Waktu",c.tx,c.cy-P*.45);ctx.restore();
@@ -815,15 +815,15 @@ async function render(){
  const hari=dm?dm[1]:"Hari",tgl=dm?dm[2]:(tg||"Tanggal");
  let tl=RT.tgl!==undefined?L(RT.tgl):[[{t:hari.charAt(0).toUpperCase()+hari.slice(1).toLowerCase(),b:true}],[{t:tgl,b:false}]];
  if(!tl.length)tl=[[{t:"Hari",b:true}],[{t:"Tanggal",b:false}]];
- const dmx=c.tx-c.dx-45,tsz=tl.map(l=>{const w=mLine(l,"n",f);return w>dmx?f*dmx/w:f});
- drawB("tgl",tl,c.dx,c.cy+P*(tl.length-1)/2,"l",tsz,P,"n",{fill:"#222"});
+ const dmx=c.tx-c.dx-45+DWF("tgl"),tsz=tl.map(l=>{const w=mLine(l,"n",f);return w>dmx?f*dmx/w:f});
+ drawB("tgl",tl,c.dx,c.cy+P*(tl.length-1)/2,"l",tsz,P,"n",{fill:"#222",ww:dmx});
  // jam
  let jl;
  if(RT.jam!==undefined)jl=L(RT.jam);
  else{let jm=tTime($("jam").value)||"00:00";if(!/selesai|[-–]\s*\d|s\/d|sampai/i.test(jm))jm+=" - Selesai";jl=[[{t:jm,b:true}]]}
  if(!jl.length)jl=[[{t:"00:00 - Selesai",b:true}]];
- const jmx=c.ax-c.tx-125,jsz=jl.map(l=>{const w=mLine(l,"n",f);return w>jmx?f*jmx/w:f});
- drawB("jam",jl,c.tx,c.cy+P*.65+P*(jl.length-1)/2,"l",jsz,P,"n",{fill:"#222"});
+ const jmx=c.ax-c.tx-125+DWF("jam"),jsz=jl.map(l=>{const w=mLine(l,"n",f);return w>jmx?f*jmx/w:f});
+ drawB("jam",jl,c.tx,c.cy+P*.65+P*(jl.length-1)/2,"l",jsz,P,"n",{fill:"#222",ww:jmx});
  // alamat
  const ad=RT.tmp!==undefined?RT.tmp:($("tmp").value.trim()||"Alamat acara");
  let sl=L(ad.toUpperCase());if(!sl.length)sl=[[{t:"ALAMAT ACARA",b:false}]];
